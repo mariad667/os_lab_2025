@@ -1,0 +1,7 @@
+# tcp 
+./tcpserver 20001 100 5
+./tcpclient 127.0.0.1 20001 52
+
+# udp
+./udpserver 20002 1024
+./udpclient 127.0.0.1 20002 67
