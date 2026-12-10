@@ -1,140 +1,90 @@
 # генерация графиков
+"""Построение графиков по результатам бенчмарка (сетка 4x3)."""
 from __future__ import annotations
 
 import matplotlib
-matplotlib.use("Agg")  # headless, для Codespaces
+matplotlib.use("Agg")  # headless
 import matplotlib.pyplot as plt
 import numpy as np
+from pathlib import Path
 
 from .metrics import group_by_workload
 
-
+# Цвета для решений (как на эталонном фото)
 COLORS = {
-    "s3fs":      "#e74c3c",
-    "goofys":    "#3498db",
-    "native_s3": "#2ecc71",
+    "s3fs": "#1f77b4",      # синий
+    "goofys": "#1f77b4",    # синий
+    "native_s3": "#1f77b4", # синий
 }
 
+# Человекочитаемые имена
+LABELS = {
+    "s3fs": "s3fs",
+    "goofys": "goofys",
+    "native_s3": "boto3",
+}
 
-def plot_throughput(results: list[dict], out_dir):
+def plot_all(results: list[dict], out_dir: Path):
     grouped = group_by_workload(results)
-    workloads = workloads = ["seq_write", "seq_read", "small_files", "random_read"]
+    
+    # Список нагрузок для отображения (4 штуки)
+    workloads = ["seq_write", "seq_read", "random_read", "small_files"]
     solutions = ["s3fs", "goofys", "native_s3"]
+    
+    # Настройка фигуры: 4 строки (нагрузки) x 3 колонки (метрики)
+    fig, axes = plt.subplots(len(workloads), 3, figsize=(16, 18))
+    fig.suptitle("Local MinIO; client caches retained; 1 MB/s = 1,000,000 B/s", fontsize=14)
 
-    x = np.arange(len(workloads))
-    width = 0.25
+    for row, w in enumerate(workloads):
+        # Данные для текущей нагрузки
+        data_for_w = grouped.get(w, {})
+        
+        # --- 1. Throughput (MB/s) ---
+        ax_thr = axes[row, 0]
+        vals_thr = [data_for_w.get(s, {}).get("throughput_mbps", 0.0) for s in solutions]
+        bars = ax_thr.bar(solutions, vals_thr, color=[COLORS[s] for s in solutions])
+        ax_thr.set_title(f"{w}: MB/s", fontsize=11)
+        ax_thr.set_xticks(range(len(solutions)))
+        ax_thr.set_xticklabels([LABELS[s] for s in solutions])
+        # Подписи под графиком: errors
+        errs = [data_for_w.get(s, {}).get("errors", 0) for s in solutions]
+        ax_thr.set_xlabel(f"s3fs: {errs[0]} errors; goofys: {errs[1]} errors; boto3: {errs[2]} errors", fontsize=8)
+        
+        # --- 2. IOPS ---
+        ax_iops = axes[row, 1]
+        vals_iops = [data_for_w.get(s, {}).get("iops", 0.0) for s in solutions]
+        bars = ax_iops.bar(solutions, vals_iops, color=[COLORS[s] for s in solutions])
+        ax_iops.set_title(f"{w}: IOPS", fontsize=11)
+        ax_iops.set_xticks(range(len(solutions)))
+        ax_iops.set_xticklabels([LABELS[s] for s in solutions])
+        ax_iops.set_xlabel(f"s3fs: {errs[0]} errors; goofys: {errs[1]} errors; boto3: {errs[2]} errors", fontsize=8)
+        
+        # --- 3. Latency (ms) ---
+        ax_lat = axes[row, 2]
+        percentiles = ["latency_avg_ms", "latency_p95_ms", "latency_p99_ms"]
+        labels_p = ["avg", "p95", "p99"]
+        colors_p = ["#1f77b4", "#ff7f0e", "#2ca02c"] # синий, оранжевый, зелёный
+        
+        x = np.arange(len(solutions))
+        width = 0.25
+        
+        for i, (p, lbl, col) in enumerate(zip(percentiles, labels_p, colors_p)):
+            vals_lat = [data_for_w.get(s, {}).get(p, 0.0) for s in solutions]
+            ax_lat.bar(x + i*width, vals_lat, width, label=lbl, color=col)
+            
+        ax_lat.set_title(f"{w}: latency (ms), successful ops", fontsize=11)
+        ax_lat.set_xticks(x + width)
+        ax_lat.set_xticklabels([LABELS[s] for s in solutions])
+        ax_lat.set_xlabel(f"s3fs: {errs[0]} errors; goofys: {errs[1]} errors; boto3: {errs[2]} errors", fontsize=8)
+        ax_lat.legend()
 
-    fig, ax = plt.subplots(figsize=(12, 6))
-    for i, sol in enumerate(solutions):
-        vals = [grouped.get(w, {}).get(sol, {}).get("throughput_mbps", 0.0) for w in workloads]
-        bars = ax.bar(x + i * width, vals, width, label=sol, color=COLORS[sol])
-        for b, v in zip(bars, vals):
-            ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.5,
-                    f"{v:.1f}", ha="center", va="bottom", fontsize=8)
-
-    ax.set_xlabel("Workload")
-    ax.set_ylabel("Throughput (MB/s)")
-    ax.set_title("Throughput comparison: s3fs vs goofys vs native S3 API")
-    ax.set_xticks(x + width)
-    ax.set_xticklabels(workloads)
-    ax.legend()
-    ax.grid(axis="y", alpha=0.3)
     fig.tight_layout()
-    path = out_dir / "throughput.png"
-    fig.savefig(path, dpi=150)
+    path = out_dir / "benchmark_grid.png"
+    fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
     return path
 
-
-def plot_latency(results: list[dict], out_dir):
-    """Группированная гистограмма p50/p95/p99 по решениям и нагрузкам."""
-    grouped = group_by_workload(results)
-    workloads = ["seq_write", "seq_read", "small_files", "metadata", "random_read"]
-    solutions = ["s3fs", "goofys", "native_s3"]
-    percentiles = ["latency_avg_ms", "latency_p95_ms", "latency_p99_ms"]
-    labels = ["avg", "p95", "p99"]
-
-    n_w = len(workloads)
-    n_p = len(percentiles)
-    n_s = len(solutions)
-
-    x = np.arange(n_w)
-    width = 0.8 / (n_p * n_s)
-
-    fig, ax = plt.subplots(figsize=(14, 6))
-    for wi, w in enumerate(workloads):
-        for pi, p in enumerate(percentiles):
-            for si, s in enumerate(solutions):
-                v = grouped.get(w, {}).get(s, {}).get(p, 0.0)
-                pos = wi + (pi * n_s + si - (n_p * n_s - 1) / 2) * width
-                ax.bar(pos, v, width, color=COLORS[s],
-                       alpha=1.0 - pi * 0.3,
-                       label=f"{s}-{labels[pi]}" if wi == 0 else None)
-
-    ax.set_xticks(x)
-    ax.set_xticklabels(workloads)
-    ax.set_ylabel("Latency (ms)")
-    ax.set_title("Latency percentiles (avg / p95 / p99)")
-    ax.legend(ncol=3, fontsize=8)
-    ax.grid(axis="y", alpha=0.3)
-    fig.tight_layout()
-    path = out_dir / "latency.png"
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
-    return path
-
-
-def plot_iops(results: list[dict], out_dir):
-    grouped = group_by_workload(results)
-    workloads = ["random_read", "small_files", "metadata"]
-    solutions = ["s3fs", "goofys", "native_s3"]
-    x = np.arange(len(workloads))
-    width = 0.25
-
-    fig, ax = plt.subplots(figsize=(10, 5))
-    for i, s in enumerate(solutions):
-        vals = [grouped.get(w, {}).get(s, {}).get("iops", 0.0) for w in workloads]
-        bars = ax.bar(x + i * width, vals, width, label=s, color=COLORS[s])
-        for b, v in zip(bars, vals):
-            ax.text(b.get_x() + b.get_width() / 2, b.get_height(),
-                    f"{v:.0f}", ha="center", va="bottom", fontsize=8)
-
-    ax.set_xticks(x + width)
-    ax.set_xticklabels(workloads)
-    ax.set_ylabel("IOPS")
-    ax.set_title("IOPS comparison")
-    ax.legend()
-    ax.grid(axis="y", alpha=0.3)
-    fig.tight_layout()
-    path = out_dir / "iops.png"
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
-    return path
-
-
-def plot_random_write(results: list[dict], out_dir):
-    """random_write есть только у s3fs — отдельный график."""
-    grouped = group_by_workload(results)
-    row = grouped.get("random_write", {}).get("s3fs")
-    if not row:
-        return None
-    fig, ax = plt.subplots(figsize=(6, 4))
-    ax.bar(["s3fs"], [row["iops"]], color=COLORS["s3fs"])
-    ax.set_ylabel("IOPS")
-    ax.set_title("random_write (only s3fs; S3 API doesn't support partial write)")
-    fig.tight_layout()
-    path = out_dir / "random_write.png"
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
-    return path
-
-
-def make_all(results: list[dict], out_dir):
+def make_all(results: list[dict], out_dir: Path):
     out_dir.mkdir(parents=True, exist_ok=True)
-    paths = [
-        plot_throughput(results, out_dir),
-        plot_latency(results, out_dir),
-        plot_iops(results, out_dir),
-        plot_random_write(results, out_dir),
-    ]
-    return [p for p in paths if p is not None]
+    path = plot_all(results, out_dir)
+    return [path]

@@ -32,7 +32,9 @@ def make_client():
         config=Config(
             signature_version="s3v4",
             s3={"addressing_style": "path"},
-            retries={"max_attempts": 1},
+            retries={"max_attempts": 0},
+            connect_timeout=10,
+            read_timeout=30,
         ),
     )
 
@@ -50,7 +52,7 @@ class S3SequentialWrite(BenchmarkBase):
         pass
 
     def run_iteration(self) -> int:
-        time.sleep(0.05)
+        
         key = f"seqw/{uuid.uuid4().hex}.bin"
         self.client.put_object(Bucket=self.bucket, Key=key, Body=self.payload)
         self.keys.append(key)
@@ -67,7 +69,7 @@ class S3SequentialWrite(BenchmarkBase):
 
 class S3SequentialRead(BenchmarkBase):
     def __init__(self, bucket: str, spec: WorkloadSpec):
-        super().__init__(name="native_s3", workload=spec.name, drop_cache=True)
+        super().__init__(name="native_s3", workload=spec.name, drop_cache=False)
         self.bucket = bucket
         self.spec = spec
         self.client = make_client()
@@ -81,7 +83,7 @@ class S3SequentialRead(BenchmarkBase):
             self.keys.append(k)
 
     def run_iteration(self) -> int:
-        time.sleep(0.05)
+        
         k = self.keys.pop()
         obj = self.client.get_object(Bucket=self.bucket, Key=k)
         return len(obj["Body"].read())
@@ -114,7 +116,7 @@ class S3RandomRead(BenchmarkBase):
                                Body=b"\x00" * self.file_size)
 
     def run_iteration(self) -> int:
-        time.sleep(0.05)
+        
         off = self.rng.randrange(0, self.file_size - len(self.payload))
         end = off + len(self.payload) - 1
         resp = self.client.get_object(Bucket=self.bucket, Key=self.key,
@@ -151,7 +153,7 @@ class S3RandomWrite(BenchmarkBase):
         self.part_number = 0
 
     def run_iteration(self) -> int:
-        time.sleep(0.05)
+        
         # Загрузить одну часть (4 KB) — единственный способ "частичной" записи
         self.part_number += 1
         self.client.upload_part(
@@ -187,7 +189,7 @@ class S3SmallFiles(BenchmarkBase):
         pass
 
     def run_iteration(self) -> int:
-        time.sleep(0.05)
+        
         k = f"small/{uuid.uuid4().hex}.bin"
         self.client.put_object(Bucket=self.bucket, Key=k, Body=self.payload)
         self.keys.append(k)
@@ -213,7 +215,7 @@ class S3MetadataOps(BenchmarkBase):
         pass
 
     def run_iteration(self) -> int:
-        time.sleep(0.05)
+        
         k = f"meta/{uuid.uuid4().hex}.tmp"
         self.client.put_object(Bucket=self.bucket, Key=k, Body=b"")
         self.client.head_object(Bucket=self.bucket, Key=k)

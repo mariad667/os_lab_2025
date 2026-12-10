@@ -1,4 +1,4 @@
-# базовый класс BenchmarkBase
+"""Базовый класс и структуры результатов бенчмарка."""
 from __future__ import annotations
 
 import subprocess
@@ -53,16 +53,7 @@ class BenchmarkBase(ABC):
         """Очистка после запуска."""
 
     def _drop_caches(self) -> None:
-        """Сбросить page cache (требует sudo). Без sync — чтобы не зависать."""
-        if not self.drop_cache:
-            return
-        try:
-            subprocess.run(
-                ["sudo", "sh", "-c", "echo 3 > /proc/sys/vm/drop_caches"],
-                check=True, capture_output=True, timeout=5,
-            )
-        except Exception as e:
-            print(f"[!] drop_caches failed: {e}")
+        return
 
     def run(self, iterations: int = 100) -> BenchmarkResult:
         self.setup()
@@ -72,7 +63,7 @@ class BenchmarkBase(ABC):
 
         t_start = time.perf_counter()
         for _ in range(iterations):
-            self._drop_caches()   # перед каждой итерацией (если drop_cache=True)
+            self._drop_caches()   # отключено, ничего не делает
             t0 = time.perf_counter()
             try:
                 n = self.run_iteration()

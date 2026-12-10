@@ -30,7 +30,7 @@ class FSSequentialWrite(BenchmarkBase):
         os.makedirs(self.root, exist_ok=True)
 
     def run_iteration(self) -> int:
-        time.sleep(0.05)
+        
         path = os.path.join(self.root, f"w_{uuid.uuid4().hex}.bin")
         with open(path, "wb") as f:
             f.write(self.payload)
@@ -47,7 +47,7 @@ class FSSequentialWrite(BenchmarkBase):
 
 class FSSequentialRead(BenchmarkBase):
     def __init__(self, fs_name: str, root: str, spec: WorkloadSpec):
-        super().__init__(name=fs_name, workload=spec.name, drop_cache=True)
+        super().__init__(name=fs_name, workload=spec.name, drop_cache=False)
         self.root = root
         self.spec = spec
         self.files: list[str] = []
@@ -62,7 +62,7 @@ class FSSequentialRead(BenchmarkBase):
             self.files.append(p)
 
     def run_iteration(self) -> int:
-        time.sleep(0.05)
+        
         p = self.files.pop()
         with open(p, "rb") as f:
             data = f.read()
@@ -96,7 +96,7 @@ class FSRandomRead(BenchmarkBase):
             f.write(b"\x00" * self.file_size)
 
     def run_iteration(self) -> int:
-        time.sleep(0.05)
+        
         off = self.rng.randrange(0, self.file_size - len(self.payload))
         with open(self.path, "rb") as f:
             f.seek(off)
@@ -128,7 +128,7 @@ class FSRandomWrite(BenchmarkBase):
             f.write(b"\x00" * self.file_size)
 
     def run_iteration(self) -> int:
-        time.sleep(0.05)
+        
         off = self.rng.randrange(0, self.file_size - len(self.payload))
         with open(self.path, "r+b") as f:
             f.seek(off)
@@ -153,7 +153,7 @@ class FSSmallFiles(BenchmarkBase):
         os.makedirs(self.root, exist_ok=True)
 
     def run_iteration(self) -> int:
-        time.sleep(0.05)
+        
         p = os.path.join(self.root, f"s_{uuid.uuid4().hex}.bin")
         with open(p, "wb") as f:
             f.write(self.payload)
@@ -180,7 +180,7 @@ class FSMetadataOps(BenchmarkBase):
         os.makedirs(self.root, exist_ok=True)
 
     def run_iteration(self) -> int:
-        time.sleep(0.05)
+        
         p = os.path.join(self.root, f"m_{uuid.uuid4().hex}.tmp")
         with open(p, "wb"):
             pass
