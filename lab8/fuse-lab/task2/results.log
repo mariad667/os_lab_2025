@@ -1,0 +1,54 @@
+
+>>> s3fs       | seq_write    | iterations=100
+    throughput=   11.93 MB/s  iops=    11.9  avg=  83.80 ms  p95=  93.17  p99= 111.55  errors=0
+
+>>> s3fs       | seq_read     | iterations=100
+    throughput=    1.10 MB/s  iops=     1.1  avg= 174.54 ms  p95= 248.26  p99= 537.39  errors=0
+
+>>> s3fs       | random_read  | iterations=500
+    throughput=    0.08 MB/s  iops=    19.3  avg=  51.89 ms  p95=  52.60  p99=  53.66  errors=0
+
+>>> s3fs       | random_write | iterations=500
+    throughput=    0.00 MB/s  iops=     0.9  avg=1152.89 ms  p95=2675.33  p99=2862.44  errors=0
+
+>>> s3fs       | small_files  | iterations=1000
+    throughput=    0.07 MB/s  iops=    17.0  avg=  58.91 ms  p95=  63.05  p99=  67.19  errors=0
+
+>>> s3fs       | metadata     | iterations=1000
+    throughput=    0.00 MB/s  iops=    16.8  avg=  59.52 ms  p95=  64.61  p99=  76.88  errors=0
+
+>>> goofys     | seq_write    | iterations=100
+    throughput=    5.03 MB/s  iops=     5.0  avg= 198.85 ms  p95= 310.07  p99= 371.30  errors=0
+
+>>> goofys     | seq_read     | iterations=100
+    throughput=    1.15 MB/s  iops=     1.1  avg= 153.93 ms  p95= 227.59  p99= 270.91  errors=0
+
+>>> goofys     | random_read  | iterations=500
+    throughput=    0.08 MB/s  iops=    19.8  avg=  50.52 ms  p95=  50.63  p99=  50.94  errors=0
+
+>>> goofys     | small_files  | iterations=1000
+    throughput=    0.07 MB/s  iops=    17.3  avg=  57.87 ms  p95=  60.08  p99=  64.93  errors=0
+
+>>> goofys     | metadata     | iterations=1000
+    throughput=    0.00 MB/s  iops=    17.1  avg=  58.51 ms  p95=  62.68  p99=  67.23  errors=0
+
+>>> native_s3  | seq_write    | iterations=100
+    throughput=    5.58 MB/s  iops=     5.6  avg= 179.07 ms  p95= 195.78  p99= 236.61  errors=0
+
+>>> native_s3  | seq_read     | iterations=100
+    throughput=    1.14 MB/s  iops=     1.1  avg= 163.66 ms  p95= 264.56  p99= 301.09  errors=0
+
+>>> native_s3  | random_read  | iterations=500
+    throughput=    0.07 MB/s  iops=    18.6  avg=  53.71 ms  p95=  54.94  p99=  57.03  errors=0
+
+>>> native_s3  | small_files  | iterations=1000
+    throughput=    0.07 MB/s  iops=    17.4  avg=  57.42 ms  p95=  60.13  p99=  66.22  errors=0
+
+>>> native_s3  | metadata     | iterations=1000
+    throughput=    0.00 MB/s  iops=    16.5  avg=  60.76 ms  p95=  63.42  p99=  72.29  errors=0
+
+Raw results: results/raw_results.json
+Plot: results/throughput.png
+Plot: results/latency.png
+Plot: results/iops.png
+Summary: results/summary.json

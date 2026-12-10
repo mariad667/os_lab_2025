@@ -1,0 +1,67 @@
+[
+  {
+    "name": "goofys",
+    "workload": "seq_write",
+    "iterations": 5,
+    "total_bytes": 5242880,
+    "total_time_s": 0.18521043300006568,
+    "throughput_mbps": 26.99631937040084,
+    "iops": 26.99631937040084,
+    "latency_avg_ms": 37.03637440003149,
+    "latency_p95_ms": 45.14074000007895,
+    "latency_p99_ms": 45.14074000007895,
+    "errors": 0
+  },
+  {
+    "name": "goofys",
+    "workload": "seq_read",
+    "iterations": 5,
+    "total_bytes": 5242880,
+    "total_time_s": 0.005417846999989706,
+    "throughput_mbps": 922.8758213381626,
+    "iops": 922.8758213381626,
+    "latency_avg_ms": 1.080579799872794,
+    "latency_p95_ms": 1.391725999837945,
+    "latency_p99_ms": 1.391725999837945,
+    "errors": 0
+  },
+  {
+    "name": "goofys",
+    "workload": "random_io",
+    "iterations": 5,
+    "total_bytes": 8192,
+    "total_time_s": 0.005249096000170539,
+    "throughput_mbps": 1.488351518003515,
+    "iops": 952.5449715222495,
+    "latency_avg_ms": 1.0469749999174383,
+    "latency_p95_ms": 1.3800229999105795,
+    "latency_p99_ms": 1.3800229999105795,
+    "errors": 3
+  },
+  {
+    "name": "goofys",
+    "workload": "small_files",
+    "iterations": 5,
+    "total_bytes": 20480,
+    "total_time_s": 0.04580996300001061,
+    "throughput_mbps": 0.42635376064362845,
+    "iops": 109.14656272476888,
+    "latency_avg_ms": 9.159592599917232,
+    "latency_p95_ms": 11.703355999998166,
+    "latency_p99_ms": 11.703355999998166,
+    "errors": 0
+  },
+  {
+    "name": "goofys",
+    "workload": "metadata",
+    "iterations": 5,
+    "total_bytes": 0,
+    "total_time_s": 0.061329403999934584,
+    "throughput_mbps": 0.0,
+    "iops": 81.52696217307661,
+    "latency_avg_ms": 12.262695600111329,
+    "latency_p95_ms": 15.002123000158463,
+    "latency_p99_ms": 15.002123000158463,
+    "errors": 0
+  }
+]
