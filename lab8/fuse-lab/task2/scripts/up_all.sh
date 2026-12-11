@@ -22,7 +22,7 @@ else
   done
 fi
 
-# 2. Бакет (идемпотентно)
+# 2. Бакет
 ~/go/bin/mc alias set local http://127.0.0.1:9000 minioadmin minioadmin123 >/dev/null
 ~/go/bin/mc mb -p local/benchmark >/dev/null 2>&1 || true
 echo "[mc] bucket:"; ~/go/bin/mc ls local

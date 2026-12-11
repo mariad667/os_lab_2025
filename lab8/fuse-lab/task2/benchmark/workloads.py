@@ -9,7 +9,7 @@ class WorkloadSpec:
     name: str
     iterations: int
     block_size: int       # размер одного блока в байтах
-    num_files: int = 1    # сколько файлов создаётся в setup
+    num_files: int = 1    # сколько файлов создается в setup
 
 
 WORKLOADS: dict[str, WorkloadSpec] = {

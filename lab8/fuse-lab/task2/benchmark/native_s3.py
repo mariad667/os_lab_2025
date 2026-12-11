@@ -98,7 +98,6 @@ class S3SequentialRead(BenchmarkBase):
 
 
 class S3RandomRead(BenchmarkBase):
-    """Только случайные чтения 4 KB (range GET)."""
     def __init__(self, bucket: str, spec: WorkloadSpec,
                  file_size: int = 16 * 1024 * 1024):
         super().__init__(name="native_s3", workload="random_read", drop_cache=False)
@@ -126,53 +125,6 @@ class S3RandomRead(BenchmarkBase):
     def cleanup(self) -> None:
         try:
             self.client.delete_object(Bucket=self.bucket, Key=self.key)
-        except Exception:
-            pass
-
-
-class S3RandomWrite(BenchmarkBase):
-    """Случайная запись 4 KB через multipart upload (S3 API не умеет иначе)."""
-    def __init__(self, bucket: str, spec: WorkloadSpec,
-                 file_size: int = 16 * 1024 * 1024):
-        super().__init__(name="native_s3", workload="random_write", drop_cache=False)
-        self.bucket = bucket
-        self.spec = spec
-        self.file_size = file_size
-        self.client = make_client()
-        self.key = ""
-        self.upload_id = ""
-        self.part_number = 0
-        self.payload = _make_payload(spec.block_size)
-        self.rng = random.Random(42)
-
-    def setup(self) -> None:
-        # Создать multipart upload
-        self.key = f"rand_write/{uuid.uuid4().hex}.bin"
-        resp = self.client.create_multipart_upload(Bucket=self.bucket, Key=self.key)
-        self.upload_id = resp["UploadId"]
-        self.part_number = 0
-
-    def run_iteration(self) -> int:
-        
-        # Загрузить одну часть (4 KB) — единственный способ "частичной" записи
-        self.part_number += 1
-        self.client.upload_part(
-            Bucket=self.bucket, Key=self.key,
-            PartNumber=self.part_number,
-            UploadId=self.upload_id,
-            Body=self.payload,
-        )
-        return len(self.payload)
-
-    def cleanup(self) -> None:
-        # Завершить multipart upload (или отменить)
-        try:
-            parts = [{"PartNumber": i + 1, "ETag": f'"{i+1}"'} for i in range(self.part_number)]
-            # В реальности нужно получить ETags от каждого upload_part;
-            # для лабы можно просто abort, чтобы не возиться
-            self.client.abort_multipart_upload(
-                Bucket=self.bucket, Key=self.key, UploadId=self.upload_id
-            )
         except Exception:
             pass
 

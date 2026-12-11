@@ -31,8 +31,6 @@ class BenchmarkResult:
 
 
 class BenchmarkBase(ABC):
-    """Все бенчмарки наследуются от этого класса."""
-
     def __init__(self, name: str, workload: str, drop_cache: bool = False):
         self.name = name
         self.workload = workload
@@ -63,7 +61,7 @@ class BenchmarkBase(ABC):
 
         t_start = time.perf_counter()
         for _ in range(iterations):
-            self._drop_caches()   # отключено, ничего не делает
+            self._drop_caches()
             t0 = time.perf_counter()
             try:
                 n = self.run_iteration()

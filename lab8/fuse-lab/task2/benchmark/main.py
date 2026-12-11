@@ -48,8 +48,6 @@ def build_native_benchmarks() -> list[BenchmarkBase]:
         S3SequentialWrite(BUCKET, WORKLOADS["seq_write"]),
         S3SequentialRead(BUCKET, WORKLOADS["seq_read"]),
         S3RandomRead(BUCKET, WORKLOADS["random_read"]),
-        # random_write для native S3 не делаем: S3 API не поддерживает
-        # частичную запись в середину объекта без multipart upload.
         S3SmallFiles(BUCKET, WORKLOADS["small_files"]),
         S3MetadataOps(BUCKET, WORKLOADS["metadata"]),
     ]
@@ -115,7 +113,7 @@ def main():
     for p in plots:
         print(f"Plot: {p}")
 
-    # Сводная таблица для отчёта
+    # Сводная таблица для отчета
     summary = [{k: v for k, v in r.items() if k != "latencies_ms"} for r in data]
     (out_dir / "summary.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False)

@@ -1,5 +1,4 @@
 # генерация графиков
-"""Построение графиков по результатам бенчмарка (сетка 4x3)."""
 from __future__ import annotations
 
 import matplotlib
@@ -10,14 +9,12 @@ from pathlib import Path
 
 from .metrics import group_by_workload
 
-# Цвета для решений (как на эталонном фото)
 COLORS = {
     "s3fs": "#1f77b4",      # синий
     "goofys": "#1f77b4",    # синий
     "native_s3": "#1f77b4", # синий
 }
 
-# Человекочитаемые имена
 LABELS = {
     "s3fs": "s3fs",
     "goofys": "goofys",
@@ -27,11 +24,9 @@ LABELS = {
 def plot_all(results: list[dict], out_dir: Path):
     grouped = group_by_workload(results)
     
-    # Список нагрузок для отображения (4 штуки)
     workloads = ["seq_write", "seq_read", "random_read", "small_files"]
     solutions = ["s3fs", "goofys", "native_s3"]
     
-    # Настройка фигуры: 4 строки (нагрузки) x 3 колонки (метрики)
     fig, axes = plt.subplots(len(workloads), 3, figsize=(16, 18))
     fig.suptitle("Local MinIO; client caches retained; 1 MB/s = 1,000,000 B/s", fontsize=14)
 

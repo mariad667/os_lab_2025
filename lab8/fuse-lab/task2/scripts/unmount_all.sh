@@ -1,4 +1,3 @@
-cat > scripts/unmount_all.sh <<'EOF'
 #!/usr/bin/env bash
 set -uo pipefail
 for m in "$HOME/mnt/s3fs" "$HOME/mnt/goofys"; do
@@ -7,4 +6,3 @@ for m in "$HOME/mnt/s3fs" "$HOME/mnt/goofys"; do
     echo "unmounted $m"
   fi
 done
-EOF

@@ -9,7 +9,7 @@ import uuid
 from .base import BenchmarkBase
 from .workloads import WorkloadSpec
 
-_BLOCK = b"\xab" * (1024 * 1024)  # шаблон 1 MB, нарезаем
+_BLOCK = b"\xab" * (1024 * 1024)
 
 
 def _make_payload(n: int) -> bytes:
@@ -78,7 +78,6 @@ class FSSequentialRead(BenchmarkBase):
 
 
 class FSRandomRead(BenchmarkBase):
-    """Только случайные чтения 4 KB из файла 16 MB."""
     def __init__(self, fs_name: str, root: str, spec: WorkloadSpec,
                  file_size: int = 16 * 1024 * 1024):
         super().__init__(name=fs_name, workload="random_read", drop_cache=False)
@@ -101,39 +100,6 @@ class FSRandomRead(BenchmarkBase):
         with open(self.path, "rb") as f:
             f.seek(off)
             return len(f.read(len(self.payload)))
-
-    def cleanup(self) -> None:
-        try:
-            os.unlink(self.path)
-        except OSError:
-            pass
-
-
-class FSRandomWrite(BenchmarkBase):
-    """Только случайные записи 4 KB в файл 16 MB (частичная запись)."""
-    def __init__(self, fs_name: str, root: str, spec: WorkloadSpec,
-                 file_size: int = 16 * 1024 * 1024):
-        super().__init__(name=fs_name, workload="random_write", drop_cache=False)
-        self.root = root
-        self.spec = spec
-        self.file_size = file_size
-        self.path = ""
-        self.rng = random.Random(42)
-        self.payload = _make_payload(spec.block_size)
-
-    def setup(self) -> None:
-        os.makedirs(self.root, exist_ok=True)
-        self.path = os.path.join(self.root, "rand_write.bin")
-        with open(self.path, "wb") as f:
-            f.write(b"\x00" * self.file_size)
-
-    def run_iteration(self) -> int:
-        
-        off = self.rng.randrange(0, self.file_size - len(self.payload))
-        with open(self.path, "r+b") as f:
-            f.seek(off)
-            f.write(self.payload)
-        return len(self.payload)
 
     def cleanup(self) -> None:
         try:
@@ -169,8 +135,6 @@ class FSSmallFiles(BenchmarkBase):
 
 
 class FSMetadataOps(BenchmarkBase):
-    """Только метаданные: create + stat + delete."""
-
     def __init__(self, fs_name: str, root: str, spec: WorkloadSpec):
         super().__init__(name=fs_name, workload=spec.name)
         self.root = root
