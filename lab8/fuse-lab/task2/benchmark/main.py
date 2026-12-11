@@ -10,7 +10,7 @@ from pathlib import Path
 from .base import BenchmarkBase, BenchmarkResult
 from .filesystem import (
     FSSequentialWrite, FSSequentialRead,
-    FSRandomRead, FSRandomWrite,
+    FSRandomRead,
     FSSmallFiles, FSMetadataOps,
 )
 from .native_s3 import (
@@ -26,7 +26,7 @@ BUCKET = "benchmark"
 
 
 def build_fs_benchmarks(root: str) -> dict[str, list[BenchmarkBase]]:
-    """Собирает все FS-бенчмарки (s3fs и goofys)."""
+
     out: dict[str, list[BenchmarkBase]] = {}
     for sol, sub in (("s3fs", os.path.join(root, "s3fs")),
                      ("goofys", os.path.join(root, "goofys"))):
@@ -34,9 +34,6 @@ def build_fs_benchmarks(root: str) -> dict[str, list[BenchmarkBase]]:
         benchmarks.append(FSSequentialWrite(sol, sub, WORKLOADS["seq_write"]))
         benchmarks.append(FSSequentialRead(sol, sub, WORKLOADS["seq_read"]))
         benchmarks.append(FSRandomRead(sol, sub, WORKLOADS["random_read"]))
-        # goofys не поддерживает частичную запись — random_write только для s3fs
-        if sol == "s3fs":
-            benchmarks.append(FSRandomWrite(sol, sub, WORKLOADS["random_write"]))
         benchmarks.append(FSSmallFiles(sol, sub, WORKLOADS["small_files"]))
         benchmarks.append(FSMetadataOps(sol, sub, WORKLOADS["metadata"]))
         out[sol] = benchmarks

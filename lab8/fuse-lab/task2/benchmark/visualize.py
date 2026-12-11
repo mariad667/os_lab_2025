@@ -21,7 +21,7 @@ LABELS = {
     "native_s3": "boto3",
 }
 
-def plot_all(results: list[dict], out_dir: Path):
+def plot_all(results: list[dict], out_path: Path):
     grouped = group_by_workload(results)
     
     workloads = ["seq_write", "seq_read", "random_read", "small_files"]
@@ -74,12 +74,27 @@ def plot_all(results: list[dict], out_dir: Path):
         ax_lat.legend()
 
     fig.tight_layout()
-    path = out_dir / "benchmark_grid.png"
-    fig.savefig(path, dpi=150, bbox_inches="tight")
+    fig.savefig(out_path, dpi=150, bbox_inches="tight")
     plt.close(fig)
-    return path
+    return out_path
+
+# находит свободное имя для следующего файла
+def get_next_filename(out_dir: Path, base_name: str = "benchmark_grid") -> Path:
+    path = out_dir / f"{base_name}.png"
+    if not path.exists():
+        return path
+    
+    idx = 1
+    while True:
+        path = out_dir / f"{base_name}_{idx}.png"
+        if not path.exists():
+            return path
+        idx += 1
 
 def make_all(results: list[dict], out_dir: Path):
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = plot_all(results, out_dir)
+    
+    grid_path = get_next_filename(out_dir, "benchmark_grid")
+    
+    path = plot_all(results, grid_path)
     return [path]
